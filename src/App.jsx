@@ -1,10 +1,10 @@
 import "./assets/tailwind.css";
 import React, { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Loading from "./components/Loading";
 
-/* Lazy Pages */
+/* Lazy Pages & Layouts */
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Customers = lazy(() => import("./pages/Customers"));
 const Orders = lazy(() => import("./pages/Orders"));
@@ -19,32 +19,52 @@ const Forgot = lazy(() => import("./pages/auth/Forgot"));
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const AuthLayout = lazy(() => import("./layouts/AuthLayout"));
 
+// --- 🛡️ PROTECTED ROUTE COMPONENT ---
+// Mengecek apakah data user ada di localStorage
+const ProtectedRoute = ({ children }) => {
+  const user = localStorage.getItem("user");
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
 
-        {/* Auth */}
+        {/* 🔑 Auth Layout Group */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot" element={<Forgot />} />
         </Route>
 
-        {/* Main */}
-        <Route element={<MainLayout />}>
+        {/* 🍵 Main Layout Group (Protected) */}
+        <Route 
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route path="/" element={<Dashboard />} />
 
+          {/* Customers */}
           <Route path="/customers" element={<Customers />} />
           <Route path="/customers/add" element={<AddCustomer />} />
 
+          {/* Orders */}
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/add" element={<AddOrder />} />
 
+          {/* Error Pages inside Main Layout */}
           <Route path="/400" element={<ErrorPage code="400" />} />
           <Route path="/401" element={<ErrorPage code="401" />} />
           <Route path="/403" element={<ErrorPage code="403" />} />
-
+          
+          {/* Catch-all 404 inside Main Layout (keeps Sidebar visible) */}
           <Route path="*" element={<ErrorPage code="404" />} />
         </Route>
 

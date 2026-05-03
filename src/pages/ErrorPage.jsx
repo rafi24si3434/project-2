@@ -1,48 +1,70 @@
 import { Link } from "react-router-dom";
+import { FiHome } from "react-icons/fi";
 
 export default function ErrorPage({
   code = "404",
-  description = "Page not found",
+  description = "We couldn't find the page you're looking for. It might have been moved or deleted.",
   image,
 }) {
-  return (
-    <div className="flex items-center justify-center min-h-[70vh] px-4">
-      <div className="text-center max-w-md">
+  // Fungsi pembantu untuk mendapatkan judul yang rapi
+  const getTitle = () => {
+    switch (String(code)) {
+      case "404": return "Page Not Found";
+      case "400": return "Bad Request";
+      case "401": return "Unauthorized Access";
+      case "403": return "Access Forbidden";
+      case "500": return "Internal Server Error";
+      default: return "Something Went Wrong";
+    }
+  };
 
-        {/* Image */}
+  return (
+    <div className="flex relative items-center justify-center min-h-[80vh] px-6 overflow-hidden">
+      
+      {/* Efek Glow Latar Belakang */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#879b54]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div className="relative text-center max-w-md z-10 flex flex-col items-center">
+        
+        {/* Gambar Kustom (Opsional) */}
         {image && (
           <img
             src={image}
             alt={`error-${code}`}
-            className="w-56 mx-auto mb-6"
+            className="w-48 sm:w-56 object-contain drop-shadow-sm mb-8 animate-fade-in"
           />
         )}
 
-        {/* Code */}
-        <h1 className="text-6xl font-bold text-gray-800">
-          {code}
-        </h1>
+        {/* Tipografi Kode Error yang Elegan */}
+        {!image && (
+          <div className="relative mb-4">
+            <h1 className="text-[6rem] sm:text-[8rem] font-black text-[#879b54]/20 leading-none tracking-tighter select-none">
+              {code}
+            </h1>
+            <div className="absolute inset-0 flex items-center justify-center text-4xl sm:text-5xl font-bold text-[#2c3619]">
+              {code}
+            </div>
+          </div>
+        )}
 
-        {/* Title (auto based on code) */}
-        <h2 className="text-xl font-semibold text-gray-700 mt-2">
-          {code === "404" && "Page Not Found"}
-          {code === "400" && "Bad Request"}
-          {code === "401" && "Unauthorized"}
-          {code === "403" && "Forbidden"}
+        {/* Judul & Deskripsi */}
+        <h2 className="text-2xl font-bold text-[#2c3619] tracking-tight mt-2">
+          {getTitle()}
         </h2>
-
-        {/* Description */}
-        <p className="text-gray-500 mt-3">
+        
+        <p className="text-gray-500 mt-3 text-sm sm:text-base leading-relaxed">
           {description}
         </p>
 
-        {/* Button */}
+        {/* Tombol Kembali ke Dashboard */}
         <Link
           to="/"
-          className="inline-block mt-6 bg-green-500 text-white px-5 py-2 rounded-xl shadow hover:bg-green-600 transition"
+          className="inline-flex items-center justify-center gap-2 mt-8 bg-[#879b54] hover:bg-[#738645] text-white font-medium px-6 py-3 rounded-xl shadow-sm shadow-[#879b54]/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#879b54] transition-all duration-200 active:scale-[0.98]"
         >
+          <FiHome className="text-lg" />
           Back to Dashboard
         </Link>
+        
       </div>
     </div>
   );
