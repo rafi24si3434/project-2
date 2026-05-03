@@ -2,71 +2,108 @@ import { Outlet } from "react-router-dom";
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#E8EDDF] p-4 font-sans">
-      
-      {/* Container Card Lebar */}
-      <div className="flex w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl overflow-hidden min-h-[600px]">
-        
-        {/* =========================================
-            LEFT SIDE: BRANDING (Murni CSS, Tanpa Foto Background)
-            ========================================= */}
-        <div className="hidden md:flex flex-col justify-between w-1/2 bg-[#2c3619] p-12 text-white relative overflow-hidden">
-          {/* Aksen bulatan dekoratif (murni CSS) */}
-          <div className="absolute top-[-10%] left-[-10%] w-64 h-64 bg-[#364322] rounded-full blur-3xl opacity-50"></div>
-          <div className="absolute bottom-[-10%] right-[-10%] w-80 h-80 bg-[#1f2612] rounded-full blur-3xl opacity-50"></div>
+    <div
+      className="min-h-screen flex items-center justify-center p-8 font-sans"
+      style={{ background: "#f0f7ff", fontFamily: "'Geist', sans-serif" }}
+    >
+      <div className="w-full max-w-[520px] mx-auto">
 
-          {/* Logo & Brand Kiri Atas */}
-          <div className="relative z-10 flex items-center gap-3">
-            <img 
-              src="/img/logo.png" 
-              alt="BloomBites Logo" 
-              className="w-20 h-20 object-contain" 
-            />
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              BloomBites<span className="text-[#879b54]"> Cafe</span>
-            </h1>
+        {/* Top Bar: Logo + Step Indicator */}
+        <div className="flex items-center justify-between mb-10">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ background: "#1769b0" }}
+            >
+              <svg viewBox="0 0 64 80" fill="white" style={{ width: 20, height: 20 }}>
+                <path d="M32 4C18 4 8 14 8 26c0 6 2 12 4 18l4 28c1 3 3 4 6 4s5-2 6-5l4-16 4 16c1 3 3 5 6 5s5-1 6-4l4-28c2-6 4-12 4-18C56 14 46 4 32 4z"/>
+              </svg>
+            </div>
+            <span style={{ fontFamily: "'Fraunces', serif", fontSize: "1.15rem", color: "#0a2540" }}>
+              Smile<span style={{ color: "#1769b0" }}>Dental</span>
+            </span>
           </div>
-          
-          {/* Teks Sambutan Tengah */}
-          <div className="relative z-10 space-y-6">
-            <h2 className="text-4xl lg:text-5xl font-bold leading-tight">
-              Welcome to <br/>
-              <span className="text-[#879b54]">Admin Portal</span>
-            </h2>
-            <p className="text-[#c3ce9e] text-lg font-light max-w-sm leading-relaxed">
-              Manage your orders, menu, and customers efficiently in one seamless dashboard.
-            </p>
-          </div>
-
-          {/* Copyright Kiri Bawah */}
-          <div className="relative z-10 text-sm text-[#879b54] font-medium tracking-wide">
-            © 2025 BloomBites Cafe
+          {/* Step dots */}
+          <div className="flex items-center gap-1.5">
+            {[true, false, false].map((active, i) => (
+              <div key={i} style={{
+                width: active ? 22 : 8, height: 8,
+                borderRadius: active ? 4 : "50%",
+                background: active ? "#1769b0" : "#d0e6fa",
+                transition: "all 0.2s"
+              }} />
+            ))}
           </div>
         </div>
 
-        {/* =========================================
-            RIGHT SIDE: FORM AREA (Outlet)
-            ========================================= */}
-        <div className="w-full md:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-white">
-          
-          {/* Logo untuk Mobile (Hanya muncul jika di HP) */}
-          <div className="md:hidden flex flex-col items-center justify-center mb-10 gap-3">
-            <img 
-              src="/img/logo.png" 
-              alt="BloomBites Logo" 
-              className="w-16 h-16 object-contain" 
-            />
-            <h1 className="text-3xl font-extrabold text-[#2c3619]">
-              BloomBites<span className="text-[#879b54]"> Cafe</span>
-            </h1>
+        {/* Hero Text */}
+        <div className="mb-10">
+          <div className="flex items-center gap-2 mb-3"
+            style={{ fontSize: "0.72rem", fontWeight: 500, letterSpacing: "0.12em",
+              textTransform: "uppercase", color: "#1769b0" }}>
+            <span style={{ display: "inline-block", width: 18, height: 1.5, background: "#1769b0" }} />
+            Portal Admin
           </div>
-
-          {/* Area Render untuk Login / Register / Forgot */}
-          <div className="w-full max-w-md mx-auto">
-            <Outlet />
-          </div>
-
+          <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: "2.6rem", fontWeight: 300,
+            color: "#0a2540", lineHeight: 1.15, letterSpacing: "-0.02em" }}>
+            Selamat Datang <br/>
+            <em style={{ color: "#1769b0", fontStyle: "italic" }}>Klink Smile Dental</em>
+          </h1>
+          <p style={{ marginTop: "0.8rem", fontSize: "0.88rem", color: "#6b7f94", lineHeight: 1.65 }}>
+            Daftar sekali, kelola seluruh operasional klinik dari satu tempat yang aman.
+          </p>
         </div>
+
+        {/* Card Form */}
+        <div className="rounded-2xl p-9"
+          style={{ background: "#fff", boxShadow: "0 2px 4px rgba(10,37,64,0.04), 0 12px 40px rgba(10,37,64,0.08)",
+            border: "1px solid rgba(10,37,64,0.06)" }}>
+          <Outlet />
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-6">
+            <div style={{ flex: 1, height: 1, background: "#e8f0f8" }} />
+            <span style={{ fontSize: "0.75rem", color: "#9bb5cf", whiteSpace: "nowrap" }}>atau masuk dengan</span>
+            <div style={{ flex: 1, height: 1, background: "#e8f0f8" }} />
+          </div>
+
+          {/* Social Buttons */}
+          <div className="flex gap-2.5">
+            {["Google", "Microsoft"].map((name) => (
+              <button key={name} style={{
+                flex: 1, padding: "10px", border: "1.5px solid #dce8f5",
+                borderRadius: 10, background: "#f8fbff", fontSize: "0.82rem",
+                color: "#3d5a73", cursor: "pointer", display: "flex",
+                alignItems: "center", justifyContent: "center", gap: 7,
+                fontFamily: "'Geist', sans-serif"
+              }}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <p className="text-center mt-7" style={{ fontSize: "0.84rem", color: "#7a93a8" }}>
+          Sudah punya akun?{" "}
+          <a href="/login" style={{ color: "#1769b0", fontWeight: 500, textDecoration: "none" }}>
+            Masuk di sini
+          </a>
+        </p>
+
+        {/* Trust Pills */}
+        <div className="flex gap-2 justify-center mt-5 flex-wrap">
+          {["Data Dienkripsi", "Terverifikasi", "Backup Otomatis"].map((label) => (
+            <span key={label} style={{
+              padding: "5px 12px", borderRadius: 999,
+              background: "#e8f2fc", fontSize: "0.72rem",
+              color: "#1769b0", fontWeight: 500
+            }}>
+              {label}
+            </span>
+          ))}
+        </div>
+
       </div>
     </div>
   );

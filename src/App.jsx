@@ -4,29 +4,30 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 import Loading from "./components/Loading";
 
-/* Lazy Pages & Layouts */
+/* Pages */
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Customers = lazy(() => import("./pages/Customers"));
-const Orders = lazy(() => import("./pages/Orders"));
-const AddCustomer = lazy(() => import("./pages/AddCustomer"));
-const AddOrder = lazy(() => import("./pages/AddOrder"));
+
+const Patients = lazy(() => import("./pages/Patients"));
+const AddPatients = lazy(() => import("./pages/AddPatients"));
+
+const Schedule = lazy(() => import("./pages/Schedule"));
+const AddSchedule = lazy(() => import("./pages/AddSchedule"));
+
 const ErrorPage = lazy(() => import("./pages/ErrorPage"));
 
+/* Auth */
 const Login = lazy(() => import("./pages/auth/Login"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const Forgot = lazy(() => import("./pages/auth/Forgot"));
 
+/* Layout */
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const AuthLayout = lazy(() => import("./layouts/AuthLayout"));
 
-// --- 🛡️ PROTECTED ROUTE COMPONENT ---
-// Mengecek apakah data user ada di localStorage
+/* Protected Route */
 const ProtectedRoute = ({ children }) => {
   const user = localStorage.getItem("user");
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
+  return user ? children : <Navigate to="/login" replace />;
 };
 
 function App() {
@@ -34,15 +35,15 @@ function App() {
     <Suspense fallback={<Loading />}>
       <Routes>
 
-        {/* 🔑 Auth Layout Group */}
+        {/* AUTH */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot" element={<Forgot />} />
         </Route>
 
-        {/* 🍵 Main Layout Group (Protected) */}
-        <Route 
+        {/* MAIN */}
+        <Route
           element={
             <ProtectedRoute>
               <MainLayout />
@@ -51,20 +52,20 @@ function App() {
         >
           <Route path="/" element={<Dashboard />} />
 
-          {/* Customers */}
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/customers/add" element={<AddCustomer />} />
+          {/* PATIENTS */}
+          <Route path="/patients" element={<Patients />} />
+          <Route path="/patients/add" element={<AddPatients />} />
 
-          {/* Orders */}
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/add" element={<AddOrder />} />
+          {/* SCHEDULE */}
+          <Route path="/schedule" element={<Schedule />} />
+          <Route path="/schedule/add" element={<AddSchedule />} />
 
-          {/* Error Pages inside Main Layout */}
+          {/* ERROR */}
           <Route path="/400" element={<ErrorPage code="400" />} />
           <Route path="/401" element={<ErrorPage code="401" />} />
           <Route path="/403" element={<ErrorPage code="403" />} />
-          
-          {/* Catch-all 404 inside Main Layout (keeps Sidebar visible) */}
+
+          {/* 404 */}
           <Route path="*" element={<ErrorPage code="404" />} />
         </Route>
 

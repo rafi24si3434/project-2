@@ -2,59 +2,158 @@ import { Link } from "react-router-dom";
 
 export default function Forgot() {
   return (
-    <div className="w-full space-y-8">
-      
-      {/* Header Form (Tanpa Foto/Logo) */}
-      <div className="text-center sm:text-left">
-        <h2 className="text-3xl font-bold tracking-tight text-[#2c3619]">
-          Forgot Password?
+    <div className="w-full space-y-6">
+
+      {/* Header */}
+      <div>
+        <div
+          className="flex items-center gap-2 mb-3"
+          style={{
+            fontSize: "0.72rem", fontWeight: 500,
+            letterSpacing: "0.12em", textTransform: "uppercase", color: "#1769b0",
+          }}
+        >
+          <span style={{ display: "inline-block", width: 18, height: 1.5, background: "#1769b0" }} />
+          Keamanan Akun
+        </div>
+        <h2
+          style={{
+            fontFamily: "'Fraunces', serif", fontSize: "2.2rem",
+            fontWeight: 300, color: "#0a2540", lineHeight: 1.15, letterSpacing: "-0.02em",
+          }}
+        >
+          Lupa kata<br />
+          <em style={{ color: "#1769b0", fontStyle: "italic" }}>sandi?</em>
         </h2>
-        <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-          No worries! Enter your email address below and we'll send you a link to reset your password.
+        <p style={{ marginTop: "0.6rem", fontSize: "0.88rem", color: "#6b7f94", lineHeight: 1.65 }}>
+          Tenang saja — masukkan email Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
+        </p>
+      </div>
+
+      {/* Info Box */}
+      <div
+        className="flex items-start gap-3 px-4 py-3.5 rounded-xl"
+        style={{ background: "#e8f2fc", border: "1.5px solid #bdd8f5" }}
+      >
+        <svg
+          viewBox="0 0 24 24" fill="none" stroke="#1769b0" strokeWidth="1.8"
+          style={{ width: 18, height: 18, flexShrink: 0, marginTop: 1 }}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p style={{ fontSize: "0.82rem", color: "#1769b0", lineHeight: 1.6 }}>
+          Tautan reset akan dikirim ke email terdaftar dan berlaku selama <strong>15 menit</strong>.
         </p>
       </div>
 
       {/* Form */}
-      <form className="space-y-6">
-        
-        {/* Email Input */}
+      <form className="space-y-5" onSubmit={e => e.preventDefault()}>
+
+        {/* Email */}
         <div>
           <label
             htmlFor="email"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="block mb-1.5"
+            style={{ fontSize: "0.8rem", fontWeight: 500, color: "#0a2540", letterSpacing: "0.01em" }}
           >
-            Email address
+            Alamat Email
           </label>
-          <input
-            type="email"
-            id="email"
-            required
-            className="appearance-none block w-full px-4 py-3.5 border border-gray-200 rounded-xl shadow-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#879b54] focus:border-transparent transition-all duration-200 bg-gray-50/50 focus:bg-white"
-            placeholder="you@example.com"
-          />
+          <div className="relative">
+            <input
+              type="email"
+              id="email"
+              required
+              placeholder="nama@klinik.com"
+              className="appearance-none block w-full rounded-xl text-sm transition-all duration-200"
+              style={{
+                padding: "11px 14px 11px 38px",
+                border: "1.5px solid #dce8f5",
+                background: "#f8fbff",
+                color: "#0a2540",
+                outline: "none",
+                fontFamily: "'Geist', sans-serif",
+              }}
+              onFocus={e => {
+                e.target.style.borderColor = "#1769b0";
+                e.target.style.background = "#fff";
+                e.target.style.boxShadow = "0 0 0 3px rgba(23,105,176,0.1)";
+              }}
+              onBlur={e => {
+                e.target.style.borderColor = "#dce8f5";
+                e.target.style.background = "#f8fbff";
+                e.target.style.boxShadow = "none";
+              }}
+            />
+            <svg
+              viewBox="0 0 24 24" fill="none" stroke="#b0c4d8" strokeWidth="1.8"
+              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 16, height: 16, pointerEvents: "none" }}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
         </div>
 
         {/* Submit Button */}
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
-            className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-sm text-base font-semibold text-white bg-[#879b54] hover:bg-[#738645] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#879b54] transition-all duration-200 active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 rounded-xl text-white transition-all duration-200 active:scale-[0.99]"
+            style={{
+              padding: "13px",
+              background: "#1769b0",
+              border: "none",
+              cursor: "pointer",
+              fontFamily: "'Geist', sans-serif",
+              fontSize: "0.95rem",
+              fontWeight: 500,
+              boxShadow: "0 4px 16px rgba(23,105,176,0.3)",
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = "#1258a0"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "#1769b0"; }}
           >
-            Send Reset Link
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" style={{ width: 17, height: 17 }}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Kirim Tautan Reset
           </button>
         </div>
       </form>
 
-      {/* Footer Text */}
-      <div className="text-center text-sm text-gray-600 mt-8">
-        Remember your password?{" "}
-        <Link 
-          to="/login" 
-          className="font-semibold text-[#879b54] hover:text-[#5c6b3e] transition-colors"
-        >
-          Back to login
-        </Link>
+      {/* Divider */}
+      <div className="flex items-center gap-3">
+        <div style={{ flex: 1, height: 1, background: "#e8f0f8" }} />
+        <span style={{ fontSize: "0.75rem", color: "#9bb5cf" }}>atau</span>
+        <div style={{ flex: 1, height: 1, background: "#e8f0f8" }} />
       </div>
+
+      {/* Back to Login */}
+      <Link
+        to="/login"
+        className="w-full flex items-center justify-center gap-2 rounded-xl transition-all duration-200"
+        style={{
+          padding: "12px",
+          border: "1.5px solid #dce8f5",
+          background: "#f8fbff",
+          color: "#1769b0",
+          fontFamily: "'Geist', sans-serif",
+          fontSize: "0.9rem",
+          fontWeight: 500,
+          textDecoration: "none",
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.borderColor = "#1769b0";
+          e.currentTarget.style.background = "#fff";
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.borderColor = "#dce8f5";
+          e.currentTarget.style.background = "#f8fbff";
+        }}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1769b0" strokeWidth="2" style={{ width: 16, height: 16 }}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Kembali ke halaman masuk
+      </Link>
 
     </div>
   );
