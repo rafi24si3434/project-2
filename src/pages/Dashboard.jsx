@@ -207,10 +207,10 @@ export default function Dashboard() {
                   <Line 
                     type="monotone" 
                     dataKey="patients" 
-                    stroke="#0f172a" 
+                    stroke="#012d94" 
                     strokeWidth={3} 
-                    dot={{ r: 4, fill: "#fff", stroke: "#0f172a", strokeWidth: 2 }} 
-                    activeDot={{ r: 6, fill: "#0f172a" }} 
+                    dot={{ r: 4, fill: "#fff", stroke: "##012d94", strokeWidth: 2 }} 
+                    activeDot={{ r: 6, fill: "#000000" }} 
                   />
                 </ComposedChart>
               </ResponsiveContainer>
