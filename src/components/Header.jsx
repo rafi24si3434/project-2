@@ -95,7 +95,7 @@ export default function Header() {
             </div>
             <div className="hidden sm:block text-left">
               <span className="block text-sm font-bold text-slate-700 leading-none mb-1">
-                Muhammad Rafi
+                Muhammad Hirzi Kurniawan
               </span>
               <span className="block text-xs text-slate-400 font-medium leading-none">
                 Dokter Gigi Utama
