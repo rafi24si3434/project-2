@@ -1,134 +1,162 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { db } from "../data/db";
 import { 
   HiSearch, 
   HiBell, 
   HiCog, 
   HiOutlineUser, 
   HiOutlineLogout,
-  HiOutlineAdjustments
+  HiOutlineAdjustments,
+  HiOutlineBell
 } from "react-icons/hi";
-import { FaTooth } from "react-icons/fa"; // Icon gigi untuk logo
 
 export default function Header() {
+  const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef(null);
 
-  // Menutup dropdown saat user mengklik area di luar dropdown
+  // Dynamic greeting based on time of day
+  const getGreeting = () => {
+    const hrs = new Date().getHours();
+    if (hrs < 12) return "Selamat Pagi";
+    if (hrs < 15) return "Selamat Siang";
+    if (hrs < 18) return "Selamat Sore";
+    return "Selamat Malam";
+  };
+
   useEffect(() => {
+    // Read live notifications
+    setUnreadCount(db.getNotifications().filter(n => !n.isRead).length);
+
+    // Close dropdown on click outside
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsProfileOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    alert("Berhasil keluar dari sistem.");
+    navigate("/login");
+  };
+
   return (
-    <header className="sticky top-0 z-50 flex items-center justify-between px-6 h-[76px] bg-white border-b border-blue-50 shadow-sm font-sans">
+    <header className="sticky top-0 z-30 flex items-center justify-between px-6 h-[72px] bg-white border-b border-slate-200/80 shadow-sm/5 font-sans">
       
-      {/* BRAND / LOGO */}
-      <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white shadow-lg shadow-blue-200">
-          <FaTooth className="text-xl" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-blue-950 leading-tight">
-            Smile<span className="text-blue-500 font-light">Dental</span>
-          </h1>
-          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
-            Admin Panel
-          </p>
+      {/* Dynamic Custom Welcome Header */}
+      <div>
+        <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold leading-none mb-1">
+          SmileDental Portal
+        </p>
+        <h2 className="text-sm font-bold text-slate-800">
+          {getGreeting()}, <span className="text-blue-600">drg. Hirzi 👋</span>
+        </h2>
+      </div>
+
+      {/* Modern Command Search Bar */}
+      <div className="relative w-full max-w-sm hidden md:block group">
+        <HiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base group-focus-within:text-blue-500 transition-colors" />
+        <input
+          type="text"
+          placeholder="Cari data pasien, rekam medis... (Ctrl + K)"
+          onClick={() => navigate("/patients")}
+          className="w-full h-9.5 pl-10 pr-12 rounded-xl border border-slate-200 bg-slate-50/50 text-xs font-semibold text-slate-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all placeholder:text-slate-400"
+        />
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-0.5 px-1.5 py-0.5 border border-slate-200 bg-white rounded-md text-[9px] font-black text-slate-400 shadow-sm pointer-events-none uppercase tracking-wider">
+          Ctrl K
         </div>
       </div>
 
-      {/* SEARCH BAR */}
-      <form 
-        className="relative w-full max-w-md hidden md:block"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <HiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl" />
-        <input
-          type="search"
-          placeholder="Cari data pasien atau jadwal..."
-          aria-label="Search"
-          className="w-full h-11 pl-12 pr-4 rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700 shadow-inner"
-        />
-      </form>
+      {/* Right Controls Area */}
+      <div className="flex items-center gap-2">
 
-      {/* RIGHT CONTROLS */}
-      <div className="flex items-center gap-3">
-
-        {/* NOTIFICATION */}
+        {/* Notifications Alert Center Button */}
         <button 
-          aria-label="Notifications"
-          className="relative p-2.5 rounded-xl text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          onClick={() => navigate("/notifications")}
+          className="relative p-2 rounded-xl text-slate-400 hover:bg-slate-50 hover:text-slate-700 border border-transparent hover:border-slate-100 transition-all"
         >
-          <HiBell className="text-2xl" />
-          <span className="absolute top-2 right-2.5 w-2.5 h-2.5 bg-rose-500 border-2 border-white rounded-full animate-pulse"></span>
+          <HiBell className="text-xl" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-600"></span>
+            </span>
+          )}
         </button>
 
-        {/* SETTINGS */}
+        {/* Settings Shortcut Button */}
         <button 
-          aria-label="Settings"
-          className="p-2.5 rounded-xl text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          onClick={() => navigate("/403")} // Simple simulation of locked config
+          className="p-2 rounded-xl text-slate-400 hover:bg-slate-50 hover:text-slate-700 border border-transparent hover:border-slate-100 transition-all"
         >
-          <HiCog className="text-2xl" />
+          <HiCog className="text-xl" />
         </button>
 
-        {/* BORDER PEMISAH */}
-        <div className="h-8 w-px bg-slate-200 mx-2 hidden sm:block"></div>
+        {/* Divider line */}
+        <div className="h-6 w-px bg-slate-200 mx-2 hidden sm:block"></div>
 
-        {/* PROFILE DROPDOWN */}
+        {/* Dynamic User Profile Pill */}
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            aria-expanded={isProfileOpen}
-            aria-haspopup="true"
-            className="flex items-center gap-3 p-1.5 pr-3 rounded-full hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all"
+            className="flex items-center gap-2.5 p-1 pr-2.5 rounded-full hover:bg-slate-50 border border-slate-100/60 transition-all active:scale-[0.98]"
           >
-            <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold border-2 border-white shadow-sm">
-              MR
+            <div className="w-8.5 h-8.5 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-sm border border-blue-400/20">
+              RF
             </div>
-            <div className="hidden sm:block text-left">
-              <span className="block text-sm font-bold text-slate-700 leading-none mb-1">
-                Muhammad Hirzi Kurniawan
+            <div className="hidden sm:block text-left text-xs leading-none">
+              <span className="block font-extrabold text-slate-700 mb-0.5">
+                drg. Muhammad Hirzi
               </span>
-              <span className="block text-xs text-slate-400 font-medium leading-none">
-                Dokter Gigi Utama
+              <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                Dokter Utama
               </span>
             </div>
           </button>
 
-          {/* DROPDOWN MENU */}
+          {/* User Profile Menu Dropdown */}
           {isProfileOpen && (
-            <div className="absolute right-0 mt-3 w-56 bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 py-2 z-50 transform origin-top-right transition-all">
+            <div className="absolute right-0 mt-2.5 w-52 bg-white border border-slate-150 rounded-2xl shadow-xl shadow-slate-200/40 py-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 text-xs font-semibold text-slate-600">
               
-              <div className="px-4 py-3 border-b border-slate-50 sm:hidden">
-                <span className="block text-sm font-bold text-slate-700">Muhammad Rafi</span>
-                <span className="block text-xs text-slate-400">Dokter Gigi Utama</span>
+              <div className="px-4 py-2 border-b border-slate-50 sm:hidden">
+                <span className="block font-bold text-slate-700">drg. Muhammad Hirzi</span>
+                <span className="block text-[10px] text-slate-400 uppercase font-semibold">Dokter Utama</span>
               </div>
 
-              <div className="p-2">
-                <button className="flex items-center gap-3 w-full text-left px-3 py-2 text-sm font-medium text-slate-600 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-colors">
-                  <HiOutlineUser className="text-lg" />
-                  Profil Saya
+              <div className="p-1.5 space-y-0.5">
+                <button 
+                  onClick={() => { setIsProfileOpen(false); navigate("/patients/PT-001"); }}
+                  className="flex items-center gap-2.5 w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
+                >
+                  <HiOutlineUser className="text-base text-slate-400" />
+                  Profil Pasien Demo
                 </button>
-                <button className="flex items-center gap-3 w-full text-left px-3 py-2 text-sm font-medium text-slate-600 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-colors">
-                  <HiOutlineAdjustments className="text-lg" />
+                <button 
+                  onClick={() => { setIsProfileOpen(false); navigate("/403"); }}
+                  className="flex items-center gap-2.5 w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-colors"
+                >
+                  <HiOutlineAdjustments className="text-base text-slate-400" />
                   Pengaturan
                 </button>
               </div>
               
               <div className="h-px bg-slate-100 my-1 mx-2"></div>
               
-              <div className="p-2">
-                <button className="flex items-center gap-3 w-full text-left px-3 py-2 text-sm font-medium text-rose-600 rounded-xl hover:bg-rose-50 transition-colors">
-                  <HiOutlineLogout className="text-lg" />
-                  Keluar
+              <div className="p-1.5">
+                <button 
+                  onClick={handleLogout}
+                  className="flex items-center gap-2.5 w-full text-left px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
+                >
+                  <HiOutlineLogout className="text-base" />
+                  Keluar / Logout
                 </button>
               </div>
             </div>

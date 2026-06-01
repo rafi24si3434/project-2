@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { 
   HiUser, 
   HiCalendar, 
@@ -7,17 +7,21 @@ import {
   HiIdentification, 
   HiClipboardList,
   HiArrowLeft,
-  HiExclamationCircle
+  HiExclamationCircle,
+  HiOutlineDocumentText
 } from "react-icons/hi";
 
 export default function AddSchedule() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [form, setForm] = useState({
-    patient: "",
+  // Restore state if returning from preview
+  const [form, setForm] = useState(location.state || {
+    patientName: "",
     date: "",
     time: "",
     doctor: "",
+    complaint: "",
     status: "Menunggu",
   });
 
@@ -25,23 +29,19 @@ export default function AddSchedule() {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    // Hapus error saat user mulai mengetik
     if (error) setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Validasi UI yang lebih rapi dibanding alert()
-    if (!form.patient || !form.date || !form.time || !form.doctor) {
-      setError("Nama pasien, tanggal, waktu, dan dokter wajib diisi!");
+    if (!form.patientName || !form.date || !form.time || !form.doctor) {
+      setError("Nama pasien, tanggal, waktu, dan dokter gigi wajib diisi!");
       return;
     }
 
-    console.log("DATA JADWAL:", form);
-    alert("Jadwal berhasil ditambahkan!");
-
-    navigate("/schedule");
+    // Go to preview step
+    navigate("/schedule/add/preview", { state: form });
   };
 
   return (
@@ -51,9 +51,9 @@ export default function AddSchedule() {
         {/* BACK BUTTON */}
         <button 
           onClick={() => navigate("/schedule")}
-          className="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-semibold text-sm transition-colors w-fit"
+          className="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-semibold text-xs transition-colors w-fit"
         >
-          <HiArrowLeft className="text-lg" />
+          <HiArrowLeft className="text-base" />
           Kembali ke Daftar Jadwal
         </button>
 
@@ -63,7 +63,7 @@ export default function AddSchedule() {
           {/* HEADER */}
           <div className="px-8 pt-8 pb-6 border-b border-slate-100">
             <h1 className="text-2xl font-bold text-slate-900">Buat Jadwal Baru</h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Atur jadwal pertemuan pasien dengan dokter gigi yang bertugas.
             </p>
           </div>
@@ -71,7 +71,7 @@ export default function AddSchedule() {
           <div className="p-8">
             {/* ERROR BANNER */}
             {error && (
-              <div className="mb-6 flex items-center gap-3 bg-rose-50 text-rose-600 px-4 py-3 rounded-xl border border-rose-100 text-sm font-medium animate-in fade-in slide-in-from-top-2">
+              <div className="mb-6 flex items-center gap-3 bg-rose-50 text-rose-600 px-4 py-3 rounded-xl border border-rose-100 text-sm font-medium">
                 <HiExclamationCircle className="text-lg shrink-0" />
                 {error}
               </div>
@@ -84,26 +84,26 @@ export default function AddSchedule() {
                 
                 {/* Nama Pasien (Full Width) */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
                     Nama Pasien <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <HiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
                     <input
                       type="text"
-                      name="patient"
+                      name="patientName"
                       placeholder="Masukkan nama pasien"
-                      value={form.patient}
+                      value={form.patientName}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Tanggal */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
-                    Tanggal <span className="text-rose-500">*</span>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
+                    Tanggal Kunjungan <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <HiCalendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
@@ -112,15 +112,15 @@ export default function AddSchedule() {
                       name="date"
                       value={form.date}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Waktu */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
-                    Waktu <span className="text-rose-500">*</span>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
+                    Waktu / Jam Kunjungan <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <HiClock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
@@ -129,14 +129,14 @@ export default function AddSchedule() {
                       name="time"
                       value={form.time}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Nama Dokter */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
                     Dokter Gigi Bertugas <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -144,29 +144,45 @@ export default function AddSchedule() {
                     <input
                       type="text"
                       name="doctor"
-                      placeholder="Contoh: drg. Budi Santoso"
+                      placeholder="Contoh: drg. Rina, drg. Budi"
                       value={form.doctor}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Status */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">Status Jadwal</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Status Awal</label>
                   <div className="relative">
                     <HiClipboardList className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" />
                     <select
                       name="status"
                       value={form.status}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700 appearance-none"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold appearance-none"
                     >
-                      <option value="Menunggu">Menunggu</option>
+                      <option value="Menunggu">Menunggu (Antrean)</option>
                       <option value="Selesai">Selesai</option>
                       <option value="Dibatalkan">Dibatalkan</option>
                     </select>
+                  </div>
+                </div>
+
+                {/* Keluhan */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Keluhan / Tindakan</label>
+                  <div className="relative">
+                    <HiOutlineDocumentText className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
+                    <input
+                      type="text"
+                      name="complaint"
+                      placeholder="Contoh: Scaling, Tambal resin komposit, dsb."
+                      value={form.complaint}
+                      onChange={handleChange}
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
+                    />
                   </div>
                 </div>
               </div>
@@ -184,7 +200,7 @@ export default function AddSchedule() {
                   type="submit"
                   className="w-full sm:w-auto px-8 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95"
                 >
-                  Simpan Jadwal
+                  Lanjut ke Pratinjau
                 </button>
               </div>
 

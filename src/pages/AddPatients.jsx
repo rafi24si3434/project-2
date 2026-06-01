@@ -1,23 +1,31 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { 
   HiUser, 
   HiPhone, 
   HiLocationMarker, 
   HiCalendar, 
   HiArrowLeft,
-  HiExclamationCircle
+  HiExclamationCircle,
+  HiMail,
+  HiBadgeCheck
 } from "react-icons/hi";
 
 export default function AddPatients() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [form, setForm] = useState({
+  // Restore state if returning from preview
+  const [form, setForm] = useState(location.state || {
     name: "",
     gender: "",
     age: "",
     phone: "",
+    email: "",
     address: "",
+    city: "Jakarta",
+    membershipLevel: "Bronze",
+    complaint: "",
     status: "Aktif",
   });
 
@@ -28,25 +36,19 @@ export default function AddPatients() {
       ...form,
       [e.target.name]: e.target.value,
     });
-    // Hapus error saat user mulai mengetik
     if (error) setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Validasi sederhana
     if (!form.name || !form.gender || !form.age) {
-      setError("Nama, jenis kelamin, dan umur wajib diisi!");
+      setError("Nama Lengkap, Jenis Kelamin, dan Umur wajib diisi!");
       return;
     }
 
-    console.log("DATA PASIEN:", form);
-
-    // Simulasi simpan → nanti bisa ganti ke API
-    alert("Data pasien berhasil ditambahkan!");
-
-    navigate("/patients");
+    // Go to preview step instead of saving directly
+    navigate("/patients/add/preview", { state: form });
   };
 
   return (
@@ -56,9 +58,9 @@ export default function AddPatients() {
         {/* BACK BUTTON */}
         <button 
           onClick={() => navigate("/patients")}
-          className="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-semibold text-sm transition-colors w-fit"
+          className="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-semibold text-xs transition-colors w-fit"
         >
-          <HiArrowLeft className="text-lg" />
+          <HiArrowLeft className="text-base" />
           Kembali ke Daftar Pasien
         </button>
 
@@ -68,15 +70,15 @@ export default function AddPatients() {
           {/* HEADER */}
           <div className="px-8 pt-8 pb-6 border-b border-slate-100">
             <h1 className="text-2xl font-bold text-slate-900">Registrasi Pasien Baru</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Lengkapi formulir di bawah ini untuk menambahkan data rekam medis pasien.
+            <p className="text-xs text-slate-500 mt-1">
+              Lengkapi formulir di bawah ini untuk didaftarkan ke sistem rekam medis SmileDental.
             </p>
           </div>
 
           <div className="p-8">
             {/* ERROR BANNER */}
             {error && (
-              <div className="mb-6 flex items-center gap-3 bg-rose-50 text-rose-600 px-4 py-3 rounded-xl border border-rose-100 text-sm font-medium animate-in fade-in slide-in-from-top-2">
+              <div className="mb-6 flex items-center gap-3 bg-rose-50 text-rose-600 px-4 py-3 rounded-xl border border-rose-100 text-sm font-medium">
                 <HiExclamationCircle className="text-lg shrink-0" />
                 {error}
               </div>
@@ -87,9 +89,9 @@ export default function AddPatients() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
-                {/* Nama Lengkap (Full Width) */}
+                {/* Nama Lengkap */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
                     Nama Lengkap <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -100,21 +102,21 @@ export default function AddPatients() {
                       placeholder="Masukkan nama lengkap pasien"
                       value={form.name}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Gender */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
                     Jenis Kelamin <span className="text-rose-500">*</span>
                   </label>
                   <select
                     name="gender"
                     value={form.gender}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700 appearance-none"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                   >
                     <option value="" disabled>Pilih jenis kelamin</option>
                     <option value="Laki-laki">Laki-laki</option>
@@ -124,7 +126,7 @@ export default function AddPatients() {
 
                 {/* Umur */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
                     Umur (Tahun) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -136,14 +138,14 @@ export default function AddPatients() {
                       min="0"
                       value={form.age}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* No HP */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">Nomor HP</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Nomor HP</label>
                   <div className="relative">
                     <HiPhone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
                     <input
@@ -152,28 +154,72 @@ export default function AddPatients() {
                       placeholder="Contoh: 08123456789"
                       value={form.phone}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                     />
                   </div>
                 </div>
 
-                {/* Status */}
+                {/* Email */}
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">Status Pasien</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Email Pasien</label>
+                  <div className="relative">
+                    <HiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="contoh: pasien@gmail.com"
+                      value={form.email}
+                      onChange={handleChange}
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
+                    />
+                  </div>
+                </div>
+
+                {/* Membership Level */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Membership Loyalty</label>
                   <select
-                    name="status"
-                    value={form.status}
+                    name="membershipLevel"
+                    value={form.membershipLevel}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700 appearance-none"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
                   >
-                    <option value="Aktif">Aktif (Dalam Perawatan)</option>
-                    <option value="Nonaktif">Nonaktif</option>
+                    <option value="Bronze">Bronze (Diskon 0%)</option>
+                    <option value="Silver">Silver (Diskon 5%)</option>
+                    <option value="Gold">Gold (Diskon 10%)</option>
+                    <option value="Platinum">Platinum (Diskon 15%)</option>
                   </select>
                 </div>
 
-                {/* Alamat (Full Width) */}
+                {/* Kota */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Kota Domisili</label>
+                  <input
+                    type="text"
+                    name="city"
+                    placeholder="Contoh: Jakarta"
+                    value={form.city}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
+                  />
+                </div>
+
+                {/* Keluhan Utama */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-slate-700 mb-2">Alamat Domisili</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Keluhan Utama</label>
+                  <input
+                    type="text"
+                    name="complaint"
+                    placeholder="Contoh: Cabut gigi bungsu, Scaling, dsb."
+                    value={form.complaint}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold"
+                  />
+                </div>
+
+                {/* Alamat */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-2">Alamat Lengkap</label>
                   <div className="relative">
                     <HiLocationMarker className="absolute left-4 top-4 text-slate-400 text-lg" />
                     <textarea
@@ -182,7 +228,7 @@ export default function AddPatients() {
                       placeholder="Masukkan alamat lengkap pasien..."
                       value={form.address}
                       onChange={handleChange}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-sm text-slate-700 resize-none"
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all text-xs text-slate-700 font-semibold resize-none"
                     />
                   </div>
                 </div>
@@ -201,7 +247,7 @@ export default function AddPatients() {
                   type="submit"
                   className="w-full sm:w-auto px-8 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95"
                 >
-                  Simpan Data Pasien
+                  Lanjut ke Pratinjau
                 </button>
               </div>
 
